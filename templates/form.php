@@ -68,7 +68,8 @@ $unitLabels = [
         }
 
         main {
-            max-width: 1120px;
+            width: 100%;
+            max-width: none;
             margin: 0 auto;
             padding: 32px 20px 56px;
         }
@@ -161,6 +162,11 @@ $unitLabels = [
             outline-offset: 1px;
         }
 
+        .party-sections {
+            display: grid;
+            gap: 18px;
+        }
+
         .items {
             display: grid;
             gap: 16px;
@@ -183,6 +189,13 @@ $unitLabels = [
 
         .item-title {
             font-weight: 750;
+        }
+
+        .item-fields {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            align-items: start;
         }
 
         .actions {
@@ -219,6 +232,17 @@ $unitLabels = [
             margin: 8px 0 0;
             color: var(--muted);
             font-size: 14px;
+        }
+
+        @media (min-width: 1180px) {
+            .party-sections {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+
+            .item-fields {
+                grid-template-columns: minmax(220px, 2fr) minmax(130px, 0.8fr) minmax(110px, 0.7fr) minmax(150px, 1fr) minmax(130px, 0.8fr) minmax(260px, 2fr);
+            }
         }
 
         @media (max-width: 760px) {
@@ -263,32 +287,34 @@ $unitLabels = [
             </label>
         </section>
 
-        <section>
-            <h2>Absender</h2>
-            <div class="grid">
-                <label>Firmenname <input name="seller[company]" value="<?= fieldValue($values, 'seller', 'company') ?>" required></label>
-                <label>USt-IdNr. <input name="seller[vat_id]" value="<?= fieldValue($values, 'seller', 'vat_id') ?>"></label>
-                <label>Strasse <input name="seller[street]" value="<?= fieldValue($values, 'seller', 'street') ?>"></label>
-                <label>PLZ <input name="seller[postal_code]" value="<?= fieldValue($values, 'seller', 'postal_code') ?>"></label>
-                <label>Ort <input name="seller[city]" value="<?= fieldValue($values, 'seller', 'city') ?>"></label>
-                <label>Land <input name="seller[country]" value="<?= fieldValue($values, 'seller', 'country') ?>" maxlength="2"></label>
-                <label>E-Mail <input type="email" name="seller[email]" value="<?= fieldValue($values, 'seller', 'email') ?>"></label>
-                <label>IBAN <input name="seller[iban]" value="<?= fieldValue($values, 'seller', 'iban') ?>"></label>
-                <label>BIC <input name="seller[bic]" value="<?= fieldValue($values, 'seller', 'bic') ?>"></label>
-            </div>
-        </section>
+        <div class="party-sections">
+            <section>
+                <h2>Absender</h2>
+                <div class="grid">
+                    <label>Firmenname <input name="seller[company]" value="<?= fieldValue($values, 'seller', 'company') ?>" required></label>
+                    <label>USt-IdNr. <input name="seller[vat_id]" value="<?= fieldValue($values, 'seller', 'vat_id') ?>"></label>
+                    <label>Strasse <input name="seller[street]" value="<?= fieldValue($values, 'seller', 'street') ?>"></label>
+                    <label>PLZ <input name="seller[postal_code]" value="<?= fieldValue($values, 'seller', 'postal_code') ?>"></label>
+                    <label>Ort <input name="seller[city]" value="<?= fieldValue($values, 'seller', 'city') ?>"></label>
+                    <label>Land <input name="seller[country]" value="<?= fieldValue($values, 'seller', 'country') ?>" maxlength="2"></label>
+                    <label>E-Mail <input type="email" name="seller[email]" value="<?= fieldValue($values, 'seller', 'email') ?>"></label>
+                    <label>IBAN <input name="seller[iban]" value="<?= fieldValue($values, 'seller', 'iban') ?>"></label>
+                    <label>BIC <input name="seller[bic]" value="<?= fieldValue($values, 'seller', 'bic') ?>"></label>
+                </div>
+            </section>
 
-        <section>
-            <h2>Kunde</h2>
-            <div class="grid">
-                <label>Firmenname <input name="buyer[company]" value="<?= fieldValue($values, 'buyer', 'company') ?>" required></label>
-                <label>USt-IdNr. <input name="buyer[vat_id]" value="<?= fieldValue($values, 'buyer', 'vat_id') ?>"></label>
-                <label>Strasse <input name="buyer[street]" value="<?= fieldValue($values, 'buyer', 'street') ?>"></label>
-                <label>PLZ <input name="buyer[postal_code]" value="<?= fieldValue($values, 'buyer', 'postal_code') ?>"></label>
-                <label>Ort <input name="buyer[city]" value="<?= fieldValue($values, 'buyer', 'city') ?>"></label>
-                <label>Land <input name="buyer[country]" value="<?= fieldValue($values, 'buyer', 'country') ?>" maxlength="2"></label>
-            </div>
-        </section>
+            <section>
+                <h2>Kunde</h2>
+                <div class="grid">
+                    <label>Firmenname <input name="buyer[company]" value="<?= fieldValue($values, 'buyer', 'company') ?>" required></label>
+                    <label>USt-IdNr. <input name="buyer[vat_id]" value="<?= fieldValue($values, 'buyer', 'vat_id') ?>"></label>
+                    <label>Strasse <input name="buyer[street]" value="<?= fieldValue($values, 'buyer', 'street') ?>"></label>
+                    <label>PLZ <input name="buyer[postal_code]" value="<?= fieldValue($values, 'buyer', 'postal_code') ?>"></label>
+                    <label>Ort <input name="buyer[city]" value="<?= fieldValue($values, 'buyer', 'city') ?>"></label>
+                    <label>Land <input name="buyer[country]" value="<?= fieldValue($values, 'buyer', 'country') ?>" maxlength="2"></label>
+                </div>
+            </section>
+        </div>
 
         <section>
             <h2>Rechnung</h2>
@@ -311,7 +337,7 @@ $unitLabels = [
                             <div class="item-title">Position <span data-position><?= e((string) ($index + 1)) ?></span></div>
                             <button class="danger" type="button" data-remove>Entfernen</button>
                         </div>
-                        <div class="grid">
+                        <div class="item-fields">
                             <label>Bezeichnung <input name="items[<?= e((string) $index) ?>][name]" value="<?= itemValue($item, 'name') ?>" required></label>
                             <label>Einheit
                                 <select name="items[<?= e((string) $index) ?>][unit]">
