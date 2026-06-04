@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="zugferd-rechnung">
+    <description>PSR-12 checks for the ZUGFeRD converter.</description>
+    <rule ref="PSR12"/>
+    <file>app</file>
+    <file>public</file>
+    <file>tests</file>
+    <exclude-pattern>vendor/*</exclude-pattern>
+</ruleset>
