@@ -26,6 +26,14 @@ function itemValue(array $item, string $field): string
 }
 
 $items = is_array($values['items'] ?? null) && $values['items'] !== [] ? $values['items'] : [[]];
+$unitLabels = [
+    'C62' => 'Einheit (C62)',
+    'H87' => 'Stueck (H87)',
+    'HUR' => 'Stunde (HUR)',
+    'DAY' => 'Tag (DAY)',
+    'KGM' => 'Kilogramm (KGM)',
+    'LTR' => 'Liter (LTR)',
+];
 ?>
 <!doctype html>
 <html lang="de">
@@ -307,8 +315,8 @@ $items = is_array($values['items'] ?? null) && $values['items'] !== [] ? $values
                             <label>Bezeichnung <input name="items[<?= e((string) $index) ?>][name]" value="<?= itemValue($item, 'name') ?>" required></label>
                             <label>Einheit
                                 <select name="items[<?= e((string) $index) ?>][unit]">
-                                    <?php foreach (['C62', 'H87', 'HUR', 'DAY', 'KGM', 'LTR'] as $unit) : ?>
-                                        <option value="<?= e($unit) ?>" <?= itemValue($item, 'unit') === $unit ? 'selected' : '' ?>><?= e($unit) ?></option>
+                                    <?php foreach ($unitLabels as $unit => $label) : ?>
+                                        <option value="<?= e($unit) ?>" <?= itemValue($item, 'unit') === $unit ? 'selected' : '' ?>><?= e($label) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
