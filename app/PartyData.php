@@ -13,7 +13,10 @@ final readonly class PartyData
         public string $city,
         public string $country,
         public string $vatId,
+        public string $taxNumber = '',
         public string $email = '',
+        public string $phone = '',
+        public string $contactName = '',
         public string $iban = '',
         public string $bic = ''
     ) {
@@ -31,7 +34,10 @@ final readonly class PartyData
             self::stringValue($data, 'city'),
             strtoupper(self::stringValue($data, 'country', 'DE')),
             self::stringValue($data, 'vat_id'),
+            self::stringValue($data, 'tax_number'),
             self::stringValue($data, 'email'),
+            self::stringValue($data, 'phone'),
+            self::stringValue($data, 'contact_name'),
             self::stringValue($data, 'iban'),
             self::stringValue($data, 'bic')
         );

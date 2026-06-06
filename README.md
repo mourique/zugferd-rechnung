@@ -1,9 +1,9 @@
 # ZUGFeRD-Rechnung
 
 Lokale PHP-Anwendung zum Umwandeln einer vorhandenen PDF-Rechnung in eine
-ZUGFeRD-/Factur-X-Rechnung. Die App erfasst die strukturierten Rechnungsdaten
-per Formular, erzeugt EN16931-XML und bettet diese XML-Datei in die hochgeladene
-PDF ein.
+ZUGFeRD-/Factur-X-Rechnung oder XRechnung-XML. Die App erfasst die strukturierten Rechnungsdaten
+per Formular, erzeugt EN16931- oder XRechnung-XML und bettet die XML-Datei fuer
+ZUGFeRD optional in die hochgeladene PDF ein.
 
 ## Anforderungen
 
@@ -35,10 +35,11 @@ Dann ist sie unter `http://localhost:8000` erreichbar.
 
 ## Nutzung
 
-1. PDF-Rechnung hochladen.
-2. Absender-, Kunden-, Rechnungs- und Positionsdaten ausfuellen.
-3. Formular absenden.
-4. ZUGFeRD-PDF oder XML herunterladen.
+1. Ausgabeart waehlen: ZUGFeRD-PDF + XML oder XRechnung-XML.
+2. Fuer ZUGFeRD eine PDF-Rechnung hochladen; fuer XRechnung ist die PDF optional.
+3. Absender-, Kunden-, Rechnungs- und Positionsdaten ausfuellen.
+4. Formular absenden.
+5. ZUGFeRD-PDF, ZUGFeRD-XML oder XRechnung-XML herunterladen.
 
 Die Upload-Groesse ist ueber `MAX_UPLOAD_MB` konfigurierbar:
 
@@ -55,10 +56,10 @@ nach einer Stunde bereinigt.
 
 ## PDF/A-3 und Validierung
 
-Die App nutzt `horstoeko/zugferd` fuer EN16931-XML, XSD-Validierung und
+Die App nutzt `horstoeko/zugferd` fuer EN16931-/XRechnung-XML, XSD-Validierung und
 PDF-Einbettung via `ZugferdDocumentPdfBuilder`. Die erzeugte PDF wird damit
 bestmoeglich als ZUGFeRD-/Factur-X-PDF erstellt. Fuer strengere externe
-Validierung, insbesondere PDF/A-3- und Business-Rule-Pruefung, sollten
+Validierung, insbesondere PDF/A-3- und XRechnung-/KoSIT-Business-Rule-Pruefung, sollten
 zusaetzlich KoSIT/Java, VeraPDF oder MustangProject eingesetzt werden.
 
 ## Entwicklung
