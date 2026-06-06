@@ -60,11 +60,15 @@ final class WebApplication
         $data = InvoiceData::fromArray($values);
         $errors = (new InvoiceValidator())->validate($data);
         $uploadedPdf = null;
+        $pdfRequired = $data->outputMode === InvoiceData::OUTPUT_ZUGFERD;
+        $pdfSubmitted = ($_FILES['invoice_pdf']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
 
-        try {
-            $uploadedPdf = $this->uploader->upload($_FILES['invoice_pdf'] ?? []);
-        } catch (RuntimeException $exception) {
-            $errors[] = $exception->getMessage();
+        if ($pdfRequired || $pdfSubmitted) {
+            try {
+                $uploadedPdf = $this->uploader->upload($_FILES['invoice_pdf'] ?? []);
+            } catch (RuntimeException $exception) {
+                $errors[] = $exception->getMessage();
+            }
         }
 
         if ($errors !== []) {
@@ -87,8 +91,12 @@ final class WebApplication
         try {
             $generated = (new ZugferdGenerator())->generate($data);
             file_put_contents($xmlPath, $generated->xml);
-            (new PdfEmbedder())->embed($generated->builder, (string) $uploadedPdf, $pdfPath);
-            $this->writeMeta($metaPath, $data->number);
+
+            if (is_string($uploadedPdf)) {
+                (new PdfEmbedder())->embed($generated->builder, $uploadedPdf, $pdfPath);
+            }
+
+            $this->writeMeta($metaPath, $data->number, is_string($uploadedPdf), $data->outputMode);
         } catch (Throwable $throwable) {
             foreach ([$uploadedPdf, $pdfPath, $xmlPath, $metaPath] as $file) {
                 if (is_string($file) && is_file($file)) {
@@ -97,7 +105,7 @@ final class WebApplication
             }
 
             $this->render('form', [
-                'errors' => ['ZUGFeRD-Erzeugung fehlgeschlagen: ' . $throwable->getMessage()],
+                'errors' => ['Rechnungserzeugung fehlgeschlagen: ' . $throwable->getMessage()],
                 'values' => $values,
                 'maxUploadSizeBytes' => $this->maxUploadSizeBytes,
             ]);
@@ -110,6 +118,8 @@ final class WebApplication
         $this->render('result', [
             'token' => $token,
             'invoiceNumber' => $data->number,
+            'hasPdf' => is_file($pdfPath),
+            'outputMode' => $data->outputMode,
         ]);
     }
 
@@ -179,7 +189,10 @@ final class WebApplication
                 'city' => '',
                 'country' => 'DE',
                 'vat_id' => '',
+                'tax_number' => '',
                 'email' => '',
+                'phone' => '',
+                'contact_name' => '',
                 'iban' => '',
                 'bic' => '',
             ],
@@ -190,9 +203,12 @@ final class WebApplication
                 'city' => '',
                 'country' => 'DE',
                 'vat_id' => '',
+                'email' => '',
             ],
             'invoice' => [
                 'number' => '',
+                'output_mode' => InvoiceData::OUTPUT_ZUGFERD,
+                'buyer_reference' => '',
                 'invoice_date' => date('Y-m-d'),
                 'service_date' => date('Y-m-d'),
                 'due_date' => '',
@@ -221,13 +237,19 @@ final class WebApplication
         exit;
     }
 
-    private function writeMeta(string $path, string $invoiceNumber): void
+    private function writeMeta(string $path, string $invoiceNumber, bool $hasPdf, string $outputMode): void
     {
         $safeNumber = $this->safeInvoiceNumber($invoiceNumber);
-        file_put_contents($path, json_encode([
-            'pdf_filename' => 'zugferd-' . $safeNumber . '.pdf',
-            'xml_filename' => 'zugferd-' . $safeNumber . '.xml',
-        ], JSON_THROW_ON_ERROR));
+        $prefix = $outputMode === InvoiceData::OUTPUT_XRECHNUNG ? 'xrechnung' : 'zugferd';
+        $meta = [
+            'xml_filename' => $prefix . '-' . $safeNumber . '.xml',
+        ];
+
+        if ($hasPdf) {
+            $meta['pdf_filename'] = $prefix . '-' . $safeNumber . '.pdf';
+        }
+
+        file_put_contents($path, json_encode($meta, JSON_THROW_ON_ERROR));
     }
 
     /**

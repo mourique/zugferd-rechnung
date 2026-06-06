@@ -81,4 +81,58 @@ final class FormTemplateTest extends TestCase
         self::assertStringContainsString('<div class="party-sections">', $html);
         self::assertStringContainsString('grid-template-columns: repeat(2, minmax(0, 1fr));', $html);
     }
+
+    #[RunInSeparateProcess]
+    public function testItShowsBuyerReferenceLeitwegIdField(): void
+    {
+        $errors = [];
+        $maxUploadSizeBytes = 10 * 1048576;
+        $values = [
+            'invoice' => [
+                'buyer_reference' => '04011000-1234512345-06',
+            ],
+        ];
+
+        ob_start();
+        require dirname(__DIR__) . '/templates/form.php';
+        $html = (string) ob_get_clean();
+
+        self::assertStringContainsString('Buyer Reference / Leitweg-ID', $html);
+        self::assertStringContainsString('name="invoice[buyer_reference]"', $html);
+        self::assertStringContainsString('value="04011000-1234512345-06" required', $html);
+        self::assertStringContainsString('BT-10, in XRechnung fuer die Leitweg-ID verwenden.', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function testItShowsXrechnungModeAndRequiredFields(): void
+    {
+        $errors = [];
+        $maxUploadSizeBytes = 10 * 1048576;
+        $values = [
+            'invoice' => [
+                'output_mode' => 'xrechnung',
+            ],
+            'seller' => [
+                'contact_name' => 'Rechnungswesen',
+                'phone' => '+49 30 123456',
+                'tax_number' => '201/113/40209',
+            ],
+            'buyer' => [
+                'email' => 'kunde@example.com',
+            ],
+        ];
+
+        ob_start();
+        require dirname(__DIR__) . '/templates/form.php';
+        $html = (string) ob_get_clean();
+
+        self::assertStringContainsString('<option value="xrechnung" selected>XRechnung-XML</option>', $html);
+        self::assertStringContainsString('name="seller[contact_name]"', $html);
+        self::assertStringContainsString('name="seller[phone]"', $html);
+        self::assertStringContainsString('name="seller[tax_number]"', $html);
+        self::assertStringContainsString('name="buyer[email]"', $html);
+        self::assertStringContainsString('data-xrechnung-required', $html);
+        self::assertStringContainsString('data-zugferd-required', $html);
+        self::assertStringContainsString('function updateModeRequirements()', $html);
+    }
 }

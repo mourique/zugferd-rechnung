@@ -8,6 +8,9 @@ use DateTimeImmutable;
 
 final readonly class InvoiceData
 {
+    public const OUTPUT_ZUGFERD = 'zugferd';
+    public const OUTPUT_XRECHNUNG = 'xrechnung';
+
     /**
      * @param list<InvoiceItemData> $items
      */
@@ -15,6 +18,8 @@ final readonly class InvoiceData
         public PartyData $seller,
         public PartyData $buyer,
         public string $number,
+        public string $outputMode,
+        public string $buyerReference,
         public ?DateTimeImmutable $invoiceDate,
         public ?DateTimeImmutable $serviceDate,
         public ?DateTimeImmutable $dueDate,
@@ -44,6 +49,8 @@ final readonly class InvoiceData
             PartyData::fromArray(is_array($data['seller'] ?? null) ? $data['seller'] : []),
             PartyData::fromArray(is_array($data['buyer'] ?? null) ? $data['buyer'] : []),
             self::stringValue($invoice, 'number'),
+            self::outputMode($invoice),
+            self::stringValue($invoice, 'buyer_reference'),
             $invoiceDate,
             $serviceDate,
             self::dateValue($invoice, 'due_date'),
@@ -117,6 +124,16 @@ final readonly class InvoiceData
         }
 
         return $items;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function outputMode(array $data): string
+    {
+        $mode = self::stringValue($data, 'output_mode', self::OUTPUT_ZUGFERD);
+
+        return $mode === self::OUTPUT_XRECHNUNG ? self::OUTPUT_XRECHNUNG : self::OUTPUT_ZUGFERD;
     }
 
     /**

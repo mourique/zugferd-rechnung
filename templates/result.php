@@ -5,6 +5,8 @@ declare(strict_types=1);
 /**
  * @var string $token
  * @var string $invoiceNumber
+ * @var bool $hasPdf
+ * @var string $outputMode
  */
 
 function e(mixed $value): string
@@ -17,7 +19,7 @@ function e(mixed $value): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ZUGFeRD-Rechnung bereit</title>
+    <title>Rechnung bereit</title>
     <style>
         body {
             margin: 0;
@@ -79,10 +81,14 @@ function e(mixed $value): string
 <main>
     <div class="panel">
         <h1>Rechnung erstellt</h1>
-        <p>Die ZUGFeRD-Dateien fuer Rechnung <?= e($invoiceNumber) ?> sind temporaer bereitgestellt.</p>
+        <p>Die <?= e($outputMode === 'xrechnung' ? 'XRechnung' : 'ZUGFeRD') ?>-Dateien fuer Rechnung <?= e($invoiceNumber) ?> sind temporaer bereitgestellt.</p>
         <div class="actions">
-            <a class="primary" href="?download=<?= e($token) ?>&amp;type=pdf">ZUGFeRD-PDF herunterladen</a>
-            <a href="?download=<?= e($token) ?>&amp;type=xml">XML herunterladen</a>
+            <?php if ($hasPdf) : ?>
+                <a class="primary" href="?download=<?= e($token) ?>&amp;type=pdf">PDF herunterladen</a>
+                <a href="?download=<?= e($token) ?>&amp;type=xml">XML herunterladen</a>
+            <?php else : ?>
+                <a class="primary" href="?download=<?= e($token) ?>&amp;type=xml">XRechnung-XML herunterladen</a>
+            <?php endif; ?>
             <a href="/">Neue Rechnung</a>
         </div>
     </div>

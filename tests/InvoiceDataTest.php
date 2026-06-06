@@ -38,6 +38,8 @@ final class InvoiceDataTest extends TestCase
         ]));
 
         self::assertSame('EUR', $data->currency);
+        self::assertSame(InvoiceData::OUTPUT_ZUGFERD, $data->outputMode);
+        self::assertSame('04011000-1234512345-06', $data->buyerReference);
         self::assertSame('2026-06-04', $data->serviceDate->format('Y-m-d'));
         self::assertSame(230.0, $data->netTotal());
         self::assertSame(40.1, $data->taxTotal());
@@ -66,7 +68,10 @@ final class InvoiceDataTest extends TestCase
                 'city' => 'Berlin',
                 'country' => 'DE',
                 'vat_id' => 'DE123456789',
+                'tax_number' => '201/113/40209',
                 'email' => 'rechnung@example.com',
+                'phone' => '+49 30 123456',
+                'contact_name' => 'Rechnungswesen',
                 'iban' => 'DE12500105170648489890',
                 'bic' => 'BELADEBEXXX',
             ],
@@ -77,9 +82,12 @@ final class InvoiceDataTest extends TestCase
                 'city' => 'Muenchen',
                 'country' => 'DE',
                 'vat_id' => 'DE987654321',
+                'email' => 'kunde@example.com',
             ],
             'invoice' => [
                 'number' => 'R-2026-001',
+                'output_mode' => InvoiceData::OUTPUT_ZUGFERD,
+                'buyer_reference' => '04011000-1234512345-06',
                 'invoice_date' => '2026-06-04',
                 'service_date' => '2026-06-04',
                 'due_date' => '2026-06-18',

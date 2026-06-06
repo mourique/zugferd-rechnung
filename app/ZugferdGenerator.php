@@ -22,9 +22,10 @@ final class ZugferdGenerator
             throw new RuntimeException('Rechnungsdatum und Leistungsdatum muessen gueltig sein.');
         }
 
-        $builder = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_EN16931);
+        $builder = ZugferdDocumentBuilder::createNew($this->profileFor($data));
         $builder
             ->setDocumentInformation($data->number, ZugferdInvoiceType::INVOICE, $data->invoiceDate, $data->currency)
+            ->setDocumentBuyerReference($data->buyerReference)
             ->setDocumentSupplyChainEvent($data->serviceDate)
             ->setDocumentSeller($data->seller->company)
             ->setDocumentSellerAddress(
@@ -61,10 +62,25 @@ final class ZugferdGenerator
             $builder->addDocumentSellerTaxRegistration('VA', $data->seller->vatId);
         }
 
+        if ($data->seller->taxNumber !== '') {
+            $builder->addDocumentSellerTaxRegistration('FC', $data->seller->taxNumber);
+        }
+
+        if ($data->seller->email !== '' || $data->seller->phone !== '' || $data->seller->contactName !== '') {
+            $builder->setDocumentSellerContact(
+                $data->seller->contactName !== '' ? $data->seller->contactName : null,
+                'Rechnungswesen',
+                $data->seller->phone !== '' ? $data->seller->phone : null,
+                null,
+                $data->seller->email !== '' ? $data->seller->email : null
+            );
+        }
+
         if ($data->seller->email !== '') {
-            $builder
-                ->setDocumentSellerContact(null, 'Rechnungswesen', null, null, $data->seller->email)
-                ->setDocumentSellerCommunication(ZugferdElectronicAddressScheme::UNECE3155_EM, $data->seller->email);
+            $builder->setDocumentSellerCommunication(
+                ZugferdElectronicAddressScheme::UNECE3155_EM,
+                $data->seller->email
+            );
         }
     }
 
@@ -72,6 +88,10 @@ final class ZugferdGenerator
     {
         if ($data->buyer->vatId !== '') {
             $builder->addDocumentBuyerTaxRegistration('VA', $data->buyer->vatId);
+        }
+
+        if ($data->buyer->email !== '') {
+            $builder->setDocumentBuyerCommunication(ZugferdElectronicAddressScheme::UNECE3155_EM, $data->buyer->email);
         }
     }
 
@@ -140,6 +160,15 @@ final class ZugferdGenerator
             0.0,
             0.0
         );
+    }
+
+    private function profileFor(InvoiceData $data): string
+    {
+        if ($data->outputMode === InvoiceData::OUTPUT_XRECHNUNG) {
+            return ZugferdProfiles::PROFILE_XRECHNUNG_3;
+        }
+
+        return ZugferdProfiles::PROFILE_EN16931;
     }
 
     private function assertXsdValid(ZugferdDocumentBuilder $builder): void

@@ -282,8 +282,8 @@ $unitLabels = [
             <label>
                 PDF-Rechnung
                 <input type="hidden" name="MAX_FILE_SIZE" value="<?= e((string) $maxUploadSizeBytes) ?>">
-                <input type="file" name="invoice_pdf" accept="application/pdf,.pdf" required>
-                <span>Maximal <?= e(number_format($maxUploadSizeBytes / 1048576, 1, ',', '.')) ?> MB</span>
+                <input type="file" name="invoice_pdf" accept="application/pdf,.pdf" data-zugferd-required>
+                <span>Fuer ZUGFeRD-PDF erforderlich, fuer XRechnung-XML optional. Maximal <?= e(number_format($maxUploadSizeBytes / 1048576, 1, ',', '.')) ?> MB</span>
             </label>
         </section>
 
@@ -293,12 +293,15 @@ $unitLabels = [
                 <div class="grid">
                     <label>Firmenname <input name="seller[company]" value="<?= fieldValue($values, 'seller', 'company') ?>" required></label>
                     <label>USt-IdNr. <input name="seller[vat_id]" value="<?= fieldValue($values, 'seller', 'vat_id') ?>"></label>
+                    <label>Steuernummer <input name="seller[tax_number]" value="<?= fieldValue($values, 'seller', 'tax_number') ?>"><span>Fuer XRechnung erforderlich, falls keine USt-IdNr. angegeben ist.</span></label>
                     <label>Strasse <input name="seller[street]" value="<?= fieldValue($values, 'seller', 'street') ?>"></label>
-                    <label>PLZ <input name="seller[postal_code]" value="<?= fieldValue($values, 'seller', 'postal_code') ?>"></label>
-                    <label>Ort <input name="seller[city]" value="<?= fieldValue($values, 'seller', 'city') ?>"></label>
-                    <label>Land <input name="seller[country]" value="<?= fieldValue($values, 'seller', 'country') ?>" maxlength="2"></label>
-                    <label>E-Mail <input type="email" name="seller[email]" value="<?= fieldValue($values, 'seller', 'email') ?>"></label>
-                    <label>IBAN <input name="seller[iban]" value="<?= fieldValue($values, 'seller', 'iban') ?>"></label>
+                    <label>PLZ <input name="seller[postal_code]" value="<?= fieldValue($values, 'seller', 'postal_code') ?>" data-xrechnung-required></label>
+                    <label>Ort <input name="seller[city]" value="<?= fieldValue($values, 'seller', 'city') ?>" data-xrechnung-required></label>
+                    <label>Land <input name="seller[country]" value="<?= fieldValue($values, 'seller', 'country') ?>" maxlength="2" data-xrechnung-required></label>
+                    <label>Kontakt <input name="seller[contact_name]" value="<?= fieldValue($values, 'seller', 'contact_name') ?>" data-xrechnung-required></label>
+                    <label>Telefon <input type="tel" name="seller[phone]" value="<?= fieldValue($values, 'seller', 'phone') ?>" data-xrechnung-required></label>
+                    <label>E-Mail <input type="email" name="seller[email]" value="<?= fieldValue($values, 'seller', 'email') ?>" data-xrechnung-required></label>
+                    <label>IBAN <input name="seller[iban]" value="<?= fieldValue($values, 'seller', 'iban') ?>" data-xrechnung-required></label>
                     <label>BIC <input name="seller[bic]" value="<?= fieldValue($values, 'seller', 'bic') ?>"></label>
                 </div>
             </section>
@@ -309,9 +312,10 @@ $unitLabels = [
                     <label>Firmenname <input name="buyer[company]" value="<?= fieldValue($values, 'buyer', 'company') ?>" required></label>
                     <label>USt-IdNr. <input name="buyer[vat_id]" value="<?= fieldValue($values, 'buyer', 'vat_id') ?>"></label>
                     <label>Strasse <input name="buyer[street]" value="<?= fieldValue($values, 'buyer', 'street') ?>"></label>
-                    <label>PLZ <input name="buyer[postal_code]" value="<?= fieldValue($values, 'buyer', 'postal_code') ?>"></label>
-                    <label>Ort <input name="buyer[city]" value="<?= fieldValue($values, 'buyer', 'city') ?>"></label>
-                    <label>Land <input name="buyer[country]" value="<?= fieldValue($values, 'buyer', 'country') ?>" maxlength="2"></label>
+                    <label>PLZ <input name="buyer[postal_code]" value="<?= fieldValue($values, 'buyer', 'postal_code') ?>" data-xrechnung-required></label>
+                    <label>Ort <input name="buyer[city]" value="<?= fieldValue($values, 'buyer', 'city') ?>" data-xrechnung-required></label>
+                    <label>Land <input name="buyer[country]" value="<?= fieldValue($values, 'buyer', 'country') ?>" maxlength="2" data-xrechnung-required></label>
+                    <label>E-Mail / elektronische Adresse <input type="email" name="buyer[email]" value="<?= fieldValue($values, 'buyer', 'email') ?>" data-xrechnung-required><span>Wird in XRechnung als elektronische Adresse (BT-49) mit E-Mail-Schema ausgegeben.</span></label>
                 </div>
             </section>
         </div>
@@ -319,10 +323,17 @@ $unitLabels = [
         <section>
             <h2>Rechnung</h2>
             <div class="grid three">
+                <label>Ausgabe
+                    <select name="invoice[output_mode]" id="output-mode">
+                        <option value="zugferd" <?= fieldValue($values, 'invoice', 'output_mode') === 'zugferd' ? 'selected' : '' ?>>ZUGFeRD-PDF + XML</option>
+                        <option value="xrechnung" <?= fieldValue($values, 'invoice', 'output_mode') === 'xrechnung' ? 'selected' : '' ?>>XRechnung-XML</option>
+                    </select>
+                </label>
                 <label>Rechnungsnummer <input name="invoice[number]" value="<?= fieldValue($values, 'invoice', 'number') ?>" required></label>
+                <label>Buyer Reference / Leitweg-ID <input name="invoice[buyer_reference]" value="<?= fieldValue($values, 'invoice', 'buyer_reference') ?>" required><span>BT-10, in XRechnung fuer die Leitweg-ID verwenden.</span></label>
                 <label>Rechnungsdatum <input type="date" name="invoice[invoice_date]" value="<?= fieldValue($values, 'invoice', 'invoice_date') ?>" required></label>
                 <label>Leistungsdatum <input type="date" name="invoice[service_date]" value="<?= fieldValue($values, 'invoice', 'service_date') ?>"></label>
-                <label>Zahlungsziel <input type="date" name="invoice[due_date]" value="<?= fieldValue($values, 'invoice', 'due_date') ?>"></label>
+                <label>Zahlungsziel <input type="date" name="invoice[due_date]" value="<?= fieldValue($values, 'invoice', 'due_date') ?>" data-xrechnung-required></label>
                 <label>Waehrung <input name="invoice[currency]" value="<?= fieldValue($values, 'invoice', 'currency') ?>" maxlength="3"></label>
             </div>
         </section>
@@ -361,13 +372,24 @@ $unitLabels = [
         </section>
 
         <div class="actions">
-            <button type="submit">ZUGFeRD-PDF erzeugen</button>
+            <button type="submit">Rechnung erzeugen</button>
         </div>
     </form>
 </main>
 <script>
 const items = document.querySelector('#items');
 const addButton = document.querySelector('#add-item');
+const outputMode = document.querySelector('#output-mode');
+
+function updateModeRequirements() {
+    const isXrechnung = outputMode.value === 'xrechnung';
+    document.querySelectorAll('[data-xrechnung-required]').forEach((field) => {
+        field.required = isXrechnung;
+    });
+    document.querySelectorAll('[data-zugferd-required]').forEach((field) => {
+        field.required = !isXrechnung;
+    });
+}
 
 function renumberItems() {
     [...items.querySelectorAll('[data-item]')].forEach((item, index) => {
@@ -403,6 +425,8 @@ items.addEventListener('click', (event) => {
     }
 });
 
+outputMode.addEventListener('change', updateModeRequirements);
+updateModeRequirements();
 renumberItems();
 </script>
 </body>
